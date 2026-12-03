@@ -70,6 +70,14 @@ No hay versión de protocolo en el registro, el poll, los mensajes WebSocket ni 
 - El servidor consulta la versión del dispositivo y rechaza con un mensaje claro un comando que el cliente no soporta, en vez de encolarlo.
 - Política documentada: un cambio de contrato solo es "breaking" si sube `protocolVersion`; se mantienen N−1 versiones.
 
+*Estado (Sprint 3):* el servidor ya rechaza con 422 `COMMAND_NOT_SUPPORTED` un comando cuyo `since` sea mayor que el protocolo declarado por el dispositivo (`CommandService.SendAsync`). Si el servidor aún no ha visto al dispositivo desde su último arranque, el comando se acepta. Hoy todos los comandos son `since = 1`, así que la regla no rechaza nada hasta que se agregue un comando de protocolo 2.
+
+**Política de compatibilidad**
+- Agregar un comando o un parámetro opcional no cambia `protocolVersion`; el comando nuevo lleva `since` igual a la versión vigente al publicarlo.
+- Cambiar o quitar un comando o parámetro existente, o volver obligatorio uno opcional, es breaking: sube `protocolVersion` y el servidor sigue aceptando N−1.
+- El panel no decide compatibilidad: usa el catálogo y las respuestas del servidor.
+- Paso de esquemas a rechazo: poner `CommandSchema:Mode = Enforce` solo tras una semana de logs sin la advertencia "fuera de esquema (modo Warn)".
+
 ### Pruebas
 - Pruebas de contrato en el servidor: cada esquema valida ejemplos correctos e incorrectos.
 - Prueba de compatibilidad: un cliente sin `protocolVersion` registra y recibe comandos de versión 1.
