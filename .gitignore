@@ -1,0 +1,17 @@
+# IDE / sistema
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Secretos y configuración local
+.env
+.env.local
+*.env
+local.properties
+appsettings.Development.json
+appsettings.Production.json
+
+# Dependencias y compilados (cada subproyecto tiene su propio .gitignore)
+node_modules/

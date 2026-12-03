@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MDM Control Panel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #0F1117;
+      --surface: #1A1D27;
+      --surface2: #22263A;
+      --border: #2A2E40;
+      --text: #EAEAEA;
+      --muted: #7B7F8E;
+      --accent: #00D897;
+      --accent2: #00B37D;
+      --red: #FF4757;
+      --yellow: #FFD93D;
+      --blue: #4A90E2;
+      --purple: #A78BFA;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      border: none;
+      outline: none
+    }
+
+    /* ── LOGIN ── */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      width: 100%;
+      max-width: 400px
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px
+    }
+
+    .login-logo h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--text)
+    }
+
+    .login-logo p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px
+    }
+
+    .login-logo .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle
+    }
+
+    .field {
+      margin-bottom: 16px
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color .15s
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent)
+    }
+
+    .btn-login {
+      width: 100%;
+      background: var(--accent);
+      color: #0F1117;
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 8px;
+      transition: background .15s
+    }
+
+    .btn-login:hover {
+      background: var(--accent2)
+    }
+
+    .login-error {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 16px
+    }
+
+    /* ── LAYOUT ── */
+    #app {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .brand .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%
+    }
+
+    .server-badge {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: monospace;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .refresh-btn svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin .8s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .countdown {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      color: var(--muted);
+      transition: all .15s;
+      font-size: 12px
+    }
+
+    .logout-btn:hover {
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%
+    }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px
+    }
+
+    .stat-card.online .stat-value {
+      color: var(--accent)
+    }
+
+    .stat-card.pending .stat-value {
+      color: var(--yellow)
+    }
+
+    .stat-card.executed .stat-value {
+      color: var(--blue)
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      transition: all .15s
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 216, 151, .08)
+    }
+
+    /* ── DEVICE GRID ── */
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px
+    }
+
+    .device-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color .15s, transform .1s
+    }
+
+    .device-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px)
+    }
+
+    .device-card.offline {
+      opacity: .7
+    }
+
+    .device-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px
+    }
+
+    .device-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px
+    }
+
+    .device-id {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: monospace;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px
+    }
+
+    .status-dot.online {
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent)
+    }
+
+    .status-dot.offline {
+      background: var(--muted)
+    }
+
+    .device-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px
+    }
+
+    .meta-item {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px
+    }
+
+    .meta-item .ml {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px
+    }
+
+    .meta-item .mv {
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 1px
+    }
+
+    .battery-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 4px
+    }
+
+    .battery-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .3s
+    }
+
+    .device-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px
+    }
+
+    .badge.kiosk {
+      background: rgba(74, 144, 226, .15);
+      color: #64B5F6;
+      border: 1px solid rgba(74, 144, 226, .3)
+    }
+
+    .badge.camera-off {
+      background: rgba(255, 71, 87, .12);
+      color: #FF6B7A;
+      border: 1px solid rgba(255, 71, 87, .25)
+    }
+
+    .badge.online {
+      background: rgba(0, 216, 151, .12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 216, 151, .25)
+    }
+
+    .badge.offline {
+      background: rgba(123, 127, 142, .12);
+      color: var(--muted);
+      border: 1px solid rgba(123, 127, 142, .2)
+    }
+
+    .device-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .last-seen {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .quick-cmd {
+      display: flex;
+      gap: 6px
+    }
+
+    .qbtn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 8px;
+      color: var(--muted);
+      font-size: 11px;
+      transition: all .15s
+    }
+
+    .qbtn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px
+    }
+
+    .overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-shrink: 0
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-family: monospace
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: all .15s
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: var(--bg)
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      transition: all .15s;
+      margin-bottom: -1px
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent)
+    }
+
+    .tab:hover {
+      color: var(--text)
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px
+    }
+
+    /* ── DEVICE INFO PANEL ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px
+    }
+
+    .info-row {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px
+    }
+
+    .info-row .irl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px
+    }
+
+    .info-row .irv {
+      font-size: 13px;
+      font-weight: 500
+    }
+
+    .info-row.full {
+      grid-column: 1/-1
+    }
+
+    /* ── COMMAND SECTION ── */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px
+    }
+
+    .cmd-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      transition: all .15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px
+    }
+
+    .cmd-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(0, 216, 151, .06)
+    }
+
+    .cmd-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .cmd-btn.danger:hover:not(:disabled) {
+      border-color: var(--red);
+      background: rgba(255, 71, 87, .06)
+    }
+
+    .cmd-btn.warn:hover:not(:disabled) {
+      border-color: var(--yellow);
+      background: rgba(255, 217, 61, .06)
+    }
+
+    .cmd-icon {
+      font-size: 20px;
+      line-height: 1
+    }
+
+    .cmd-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text)
+    }
+
+    .cmd-desc {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.3
+    }
+
+    .cmd-sending {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      color: var(--accent);
+      font-size: 13px
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0
+    }
+
+    /* ── TIMEOUT INPUT ── */
+    .timeout-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 10px
+    }
+
+    .timeout-row label {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    .timeout-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      width: 60px
+    }
+
+    .timeout-row input:focus {
+      outline: none
+    }
+
+    .timeout-row span {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    /* ── HISTORY ── */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .hist-item {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      border-left: 3px solid transparent
+    }
+
+    .hist-item.executed {
+      border-left-color: var(--accent)
+    }
+
+    .hist-item.failed {
+      border-left-color: var(--red)
+    }
+
+    .hist-item.pending,
+    .hist-item.sent {
+      border-left-color: var(--yellow)
+    }
+
+    .hist-item.cancelled {
+      border-left-color: var(--muted)
+    }
+
+    .hist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px
+    }
+
+    .hist-type {
+      font-size: 12px;
+      font-weight: 600;
+      font-family: monospace;
+      color: var(--text)
+    }
+
+    .hist-status {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px
+    }
+
+    .hist-status.executed {
+      background: rgba(0, 216, 151, .15);
+      color: var(--accent)
+    }
+
+    .hist-status.failed {
+      background: rgba(255, 71, 87, .12);
+      color: var(--red)
+    }
+
+    .hist-status.pending,
+    .hist-status.sent {
+      background: rgba(255, 217, 61, .12);
+      color: var(--yellow)
+    }
+
+    .hist-status.cancelled {
+      background: rgba(123, 127, 142, .12);
+      color: var(--muted)
+    }
+
+    .hist-meta {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .hist-result {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: monospace;
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 4px 6px;
+      word-break: break-all
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted)
+    }
+
+    .empty-state .ei {
+      font-size: 32px;
+      margin-bottom: 12px
+    }
+
+    .empty-state p {
+      font-size: 13px
+    }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none
+    }
+
+    .toast {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: all;
+      animation: slideIn .25s ease;
+      max-width: 320px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .4)
+    }
+
+    .toast.success {
+      border-left: 3px solid var(--accent)
+    }
+
+    .toast.error {
+      border-left: 3px solid var(--red)
+    }
+
+    .toast.info {
+      border-left: 3px solid var(--blue)
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1
+      }
+    }
+
+    @keyframes slideOut {
+      to {
+        transform: translateX(120%);
+        opacity: 0
+      }
+    }
+
+    /* ── CONFIRM ── */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      z-index: 300;
+      align-items: center;
+      justify-content: center
+    }
+
+    .confirm-overlay.open {
+      display: flex
+    }
+
+    .confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      max-width: 360px;
+      width: 100%;
+      margin: 24px
+    }
+
+    .confirm-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px
+    }
+
+    .confirm-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 20px
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      color: var(--muted);
+      transition: all .15s
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--text);
+      color: var(--text)
+    }
+
+    .btn-confirm {
+      background: var(--red);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      color: #fff;
+      font-weight: 500;
+      transition: background .15s
+    }
+
+    .btn-confirm.safe {
+      background: var(--accent);
+      color: #0F1117
+    }
+
+    .btn-confirm:hover {
+      filter: brightness(1.1)
+    }
+
+    /* ── LOADING ── */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 23, .8);
+      z-index: 400;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px
+    }
+
+    .loading-overlay.open {
+      display: flex
+    }
+
+    .big-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 10px
+    }
+
+    @media(max-width:768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .cmd-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr
+      }
+
+      .topbar {
+        padding: 0 16px
+      }
+
+      .main {
+        padding: 16px
+      }
+
+      .server-badge {
+        display: none
+      }
+    }
+
+    /* Categorías de comandos */
+    .cmd-category {
+      grid-column: 1 / -1;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Mejoras para badges de comando */
+    .badge.danger {
+      background: rgba(255, 71, 87, .15);
+      color: #FF6B7A;
+      border: 1px solid rgba(255, 71, 87, .3);
+    }
+
+    /* Animación para comandos peligrosos */
+    .cmd-btn.danger {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cmd-btn.danger::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 71, 87, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .cmd-btn.danger:hover::after {
+      left: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <h1><span class="dot"></span>MDM Control Panel</h1>
+        <p>Administración remota de dispositivos Android</p>
+      </div>
+      <div class="field">
+        <label>URL del servidor</label>
+        <input type="text" id="inp-url" placeholder="http://192.168.1.100:5000" />
+      </div>
+      <div class="field">
+        <label>Admin API Key</label>
+        <input type="password" id="inp-key" placeholder="X-Admin-Key" />
+      </div>
+      <button class="btn-login" onclick="doLogin()">Conectar</button>
+      <div class="login-error" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="brand"><span class="dot"></span>MDM Panel</div>
+        <div class="server-badge" id="server-url-badge"></div>
+      </div>
+      <div class="topbar-right">
+        <span class="countdown" id="countdown-txt"></span>
+        <button class="refresh-btn" id="refresh-btn" onclick="refreshAll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6" />
+            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+          </svg>
+          Actualizar
+        </button>
+        <button class="logout-btn" onclick="doLogout()">Salir</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- STATS -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total dispositivos</div>
+          <div class="stat-value" id="s-total">—</div>
+          <div class="stat-sub">registrados</div>
+        </div>
+        <div class="stat-card online">
+          <div class="stat-label">En línea ahora</div>
+          <div class="stat-value" id="s-online">—</div>
+          <div class="stat-sub">últimos 2 min</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-label">Comandos pendientes</div>
+          <div class="stat-value" id="s-pending">—</div>
+          <div class="stat-sub">en cola</div>
+        </div>
+        <div class="stat-card executed">
+          <div class="stat-label">Ejecutados hoy</div>
+          <div class="stat-value" id="s-executed">—</div>
+          <div class="stat-sub">últimas 24h</div>
+        </div>
+      </div>
+
+      <!-- DEVICES -->
+      <div class="section-header">
+        <div class="section-title">Dispositivos</div>
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')">Todos</button>
+          <button class="filter-btn" data-filter="online" onclick="setFilter(this,'online')">Online</button>
+          <button class="filter-btn" data-filter="offline" onclick="setFilter(this,'offline')">Offline</button>
+        </div>
+      </div>
+      <div class="device-grid" id="device-grid">
+        <div class="empty-state">
+          <div class="ei">📡</div>
+          <p>Cargando dispositivos...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVICE MODAL -->
+  <div class="overlay" id="device-modal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="m-name">Dispositivo</div>
+          <div class="modal-sub" id="m-id"></div>
+        </div>
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab active" onclick="switchTab('info',this)">Información</button>
+        <button class="tab" onclick="switchTab('commands',this)">Comandos</button>
+        <button class="tab" onclick="switchTab('history',this)">Historial</button>
+      </div>
+      <div class="modal-body">
+        <!-- INFO TAB -->
+        <div id="tab-info">
+          <div class="info-grid" id="info-grid"></div>
+        </div>
+        <!-- COMMANDS TAB -->
+        <div id="tab-commands" style="display:none">
+          <div class="cmd-grid" id="cmd-grid"></div>
+          <div id="cmd-sending" style="display:none" class="cmd-sending">
+            <div class="spinner"></div><span id="cmd-sending-text">Enviando comando...</span>
+          </div>
+        </div>
+        <!-- HISTORY TAB -->
+        <div id="tab-history" style="display:none">
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM DIALOG -->
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-box">
+      <div class="confirm-title" id="confirm-title">¿Confirmar acción?</div>
+      <div class="confirm-text" id="confirm-text"></div>
+      <div class="confirm-actions">
+        <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+        <button class="btn-confirm" id="confirm-ok" onclick="executeConfirm()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container"></div>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="big-spinner"></div>
+    <div style="color:var(--muted);font-size:13px" id="loading-text">Conectando...</div>
+  </div>
+
+  <script>
+    // ── CONFIG ─────────────────────────────────────────────────────────────────
+    let CFG = { url: '', key: '' };
+    let currentDevice = null;
+    let allDevices = [];
+    let currentFilter = 'all';
+    let refreshTimer = null;
+    let countdownTimer = null;
+    let countdown = 30;
+    let confirmCallback = null;
+
+    // ── INIT ───────────────────────────────────────────────────────────────────
+    window.onload = () => {
+      const saved = localStorage.getItem('mdm_cfg');
+      if (saved) {
+        try {
+          CFG = JSON.parse(saved);
+          if (CFG.url && CFG.key) {
+            document.getElementById('inp-url').value = CFG.url;
+            document.getElementById('inp-key').value = CFG.key;
+            startApp();
+            return;
+          }
+        } catch (e) { }
+      }
+    };
+
+    // ── AUTH ────────────────────────────────────────────────────────────────────
+    async function doLogin() {
+      const url = document.getElementById('inp-url').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('inp-key').value.trim();
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = '';
+
+      if (!url || !key) { errEl.textContent = 'Ingresa URL y API Key'; return; }
+
+      showLoading('Verificando conexión...');
+      try {
+        const r = await fetch(`${url}/api/admin/devices`, {
+          headers: { 'X-Admin-Key': key, 'Accept': 'application/json' }
+        });
+        if (r.status === 401) { errEl.textContent = 'API Key inválida'; hideLoading(); return; }
+        if (!r.ok) { errEl.textContent = `Error del servidor: ${r.status}`; hideLoading(); return; }
+
+        CFG = { url, key };
+        localStorage.setItem('mdm_cfg', JSON.stringify(CFG));
+        startApp();
+      } catch (e) {
+        errEl.textContent = `No se pudo conectar. Verifica la URL y que el servidor esté activo.`;
+        hideLoading();
+      }
+    }
+
+    function doLogout() {
+      localStorage.removeItem('mdm_cfg');
+      clearInterval(refreshTimer);
+      clearInterval(countdownTimer);
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      CFG = { url: '', key: '' };
+    }
+
+    // ── APP START ───────────────────────────────────────────────────────────────
+    function startApp() {
+      hideLoading();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      document.getElementById('server-url-badge').textContent = CFG.url;
+      refreshAll();
+      startCountdown();
+    }
+
+    function startCountdown() {
+      countdown = 30;
+      clearInterval(countdownTimer);
+      clearInterval(refreshTimer);
+      updateCountdownDisplay();
+      countdownTimer = setInterval(() => {
+        countdown--;
+        updateCountdownDisplay();
+        if (countdown <= 0) {
+          refreshAll();
+          countdown = 30;
+        }
+      }, 1000);
+    }
+
+    function updateCountdownDisplay() {
+      document.getElementById('countdown-txt').textContent = `Auto: ${countdown}s`;
+    }
+
+    // ── API CALLS ────────────────────────────────────────────────────────────────
+    async function api(path, method = 'GET', body = null) {
+      const opts = {
+        method,
+        headers: { 'X-Admin-Key': CFG.key, 'Content-Type': 'application/json', 'Accept': 'application/json' }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const r = await fetch(`${CFG.url}${path}`, opts);
+      const data = await r.json();
+      return { ok: r.ok, status: r.status, data };
+    }
+
+    // ── REFRESH ──────────────────────────────────────────────────────────────────
+    async function refreshAll() {
+      setRefreshing(true);
+      try {
+        await Promise.all([loadStats(), loadDevices()]);
+      } catch (e) {
+        toast('Error al actualizar: ' + e.message, 'error');
+      }
+      setRefreshing(false);
+      countdown = 30;
+    }
+
+    function setRefreshing(v) {
+      const btn = document.getElementById('refresh-btn');
+      if (v) btn.classList.add('spinning'); else btn.classList.remove('spinning');
+    }
+
+    async function loadStats() {
+      try {
+        const { ok, data } = await api('/api/admin/stats');
+        if (ok && data.success) {
+          const s = data.data;
+          document.getElementById('s-total').textContent = s.totalDevices ?? '—';
+          document.getElementById('s-online').textContent = s.onlineDevices ?? '—';
+          document.getElementById('s-pending').textContent = s.pendingCommands ?? '—';
+          document.getElementById('s-executed').textContent = s.executedLast24h ?? '—';
+        }
+      } catch (e) { }
+    }
+
+    async function loadDevices() {
+      try {
+        const { ok, data } = await api('/api/admin/devices');
+        if (ok && data.success) {
+          allDevices = data.data.devices || [];
+          renderDevices();
+        }
+      } catch (e) {
+        document.getElementById('device-grid').innerHTML = `<div class="empty-state"><div class="ei">⚠</div><p>Error cargando dispositivos</p></div>`;
+      }
+    }
+
+    // ── RENDER DEVICES ───────────────────────────────────────────────────────────
+    function setFilter(el, f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      renderDevices();
+    }
+
+    function renderDevices() {
+      const filtered = allDevices.filter(d => {
+        if (currentFilter === 'online') return d.isOnline;
+        if (currentFilter === 'offline') return !d.isOnline;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById('device-grid').innerHTML = `<div class="empty-state"><div class="ei">📱</div><p>${currentFilter === 'all' ? 'No hay dispositivos registrados' : 'No hay dispositivos en este estado'}</p></div>`;
+        return;
+      }
+
+      document.getElementById('device-grid').innerHTML = filtered.map(d => deviceCard(d)).join('');
+    }
+
+    function deviceCard(d) {
+      const battery = d.batteryLevel ?? 0;
+      const batColor = battery > 50 ? '#00D897' : battery > 20 ? '#FFD93D' : '#FF4757';
+      const batW = Math.max(3, battery);
+      const lastSeen = d.lastSeen ? timeAgo(d.lastSeen) : 'Nunca';
+      const model = d.model || 'Desconocido';
+      const name = d.deviceName || d.deviceId;
+
+      const badges = [
+        `<span class="badge ${d.isOnline ? 'online' : 'offline'}">${d.isOnline ? 'online' : 'offline'}</span>`,
+        d.kioskModeEnabled ? `<span class="badge kiosk">kiosk</span>` : '',
+        d.cameraDisabled ? `<span class="badge camera-off">sin cámara</span>` : ''
+      ].filter(Boolean).join('');
+
+      return `
+  <div class="device-card ${d.isOnline ? '' : 'offline'}" onclick="openDevice('${d.deviceId}')">
+    <div class="device-header">
+      <div>
+        <div class="device-name">${escHtml(name)}</div>
+        <div class="device-id">${escHtml(d.deviceId)}</div>
+      </div>
+      <div class="status-dot ${d.isOnline ? 'online' : 'offline'}"></div>
+    </div>
+    <div class="device-meta">
+      <div class="meta-item">
+        <div class="ml">Modelo</div>
+        <div class="mv" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(model)}</div>
+      </div>
+      <div class="meta-item">
+        <div class="ml">Batería</div>
+        <div class="mv" style="color:${batColor}">${battery > 0 ? battery + '%' : '—'}</div>
+        <div class="battery-bar"><div class="battery-fill" style="width:${batW}%;background:${batColor}"></div></div>
+      </div>
+    </div>
+    <div class="device-badges">${badges}</div>
+    <div class="device-footer">
+      <div class="last-seen">Visto: ${lastSeen}</div>
+        <div class="quick-cmd" onclick="event.stopPropagation()">
+          <button class="qbtn" title="Bloquear" onclick="quickCmd('${d.deviceId}','LOCK_DEVICE')">🔒</button>
+          <button class="qbtn" title="Info" onclick="quickCmd('${d.deviceId}','GET_DEVICE_INFO')">ℹ️</button>
+          <button class="qbtn" title="Ubicación" onclick="quickCmd('${d.deviceId}','GET_LOCATION')">📍</button>
+            ${d.kioskModeEnabled ?
+          `<button class="qbtn" title="Salir Kiosk" onclick="quickCmd('${d.deviceId}','DISABLE_KIOSK_MODE')" style="color:var(--yellow)">🔓</button>` :
+          `<button class="qbtn" title="Activar Kiosk" onclick="quickCmd('${d.deviceId}','ENABLE_KIOSK_MODE')">📺
+          </button>`
+        }
+</div>
+    </div>
+  </div>`;
+    }
+
+    // ── QUICK COMMANDS ────────────────────────────────────────────────────────────
+    async function quickCmd(deviceId, cmdType) {
+      try {
+        const { ok, data } = await api('/api/admin/commands', 'POST', { deviceId, commandType: cmdType, priority: 1 });
+        if (ok && data.success) {
+          toast(`${cmdType} encolado para ${deviceId.substring(0, 8)}...`, 'success');
+        } else {
+          toast(data.error || 'Error enviando comando', 'error');
+        }
+      } catch (e) {
+        toast('Error de red: ' + e.message, 'error');
+      }
+    }
+
+    // ── DEVICE MODAL ──────────────────────────────────────────────────────────────
+    async function openDevice(deviceId) {
+      showLoading('Cargando dispositivo...');
+      try {
+        const { ok, data } = await api(`/api/admin/devices/${deviceId}`);
+        if (!ok || !data.success) { hideLoading(); toast('Error cargando dispositivo', 'error'); return; }
+        currentDevice = data.data;
+        renderModal(currentDevice);
+        switchTab('info', document.querySelector('.tab'));
+        document.getElementById('device-modal').classList.add('open');
+        hideLoading();
+      } catch (e) {
+        hideLoading();
+        toast('Error: ' + e.message, 'error');
+      }
+    }
+
+    function renderModal(d) {
+      document.getElementById('m-name').textContent = d.deviceName || d.deviceId;
+      document.getElementById('m-id').textContent = d.deviceId;
+
+      // INFO
+      const battery = d.batteryLevel ?? '—';
+      const storage = d.storageAvailableMB ? `${Math.round(d.storageAvailableMB / 1024 * 10) / 10} GB libre` : '—';
+      const lastSeen = d.lastSeen ? timeAgo(d.lastSeen) : 'Nunca';
+      const regAt = d.registeredAt ? new Date(d.registeredAt).toLocaleDateString('es-MX') : '—';
+
+      document.getElementById('info-grid').innerHTML = `
+    <div class="info-row"><div class="irl">Estado</div><div class="irv" style="color:${d.isOnline ? 'var(--accent)' : 'var(--muted)'}">${d.isOnline ? '🟢 Online' : '⚫ Offline'}</div></div>
+    <div class="info-row"><div class="irl">Modelo</div><div class="irv">${escHtml(d.model || '—')}</div></div>
+    <div class="info-row"><div class="irl">Fabricante</div><div class="irv">${escHtml(d.manufacturer || '—')}</div></div>
+    <div class="info-row"><div class="irl">Android</div><div class="irv">${escHtml(d.androidVersion || '—')} (API ${d.apiLevel || '—'})</div></div>
+    <div class="info-row"><div class="irl">Batería</div><div class="irv" style="color:${getBatColor(d.batteryLevel)}">${battery}${typeof battery === 'number' ? '%' : ''}</div></div>
+    <div class="info-row"><div class="irl">Almacenamiento</div><div class="irv">${storage}</div></div>
+    <div class="info-row"><div class="irl">IP</div><div class="irv" style="font-family:monospace">${escHtml(d.ipAddress || '—')}</div></div>
+    <div class="info-row"><div class="irl">Polls</div><div class="irv">${d.pollCount || 0} consultas</div></div>
+    <div class="info-row"><div class="irl">Kiosk Mode</div><div class="irv" style="color:${d.kioskModeEnabled ? 'var(--blue)' : 'var(--muted)'}">${d.kioskModeEnabled ? 'Activo' : 'Inactivo'}</div></div>
+    <div class="info-row"><div class="irl">Cámara</div><div class="irv" style="color:${d.cameraDisabled ? 'var(--red)' : 'var(--accent)'}">${d.cameraDisabled ? 'Bloqueada' : 'Habilitada'}</div></div>
+    <div class="info-row"><div class="irl">Último contacto</div><div class="irv">${lastSeen}</div></div>
+    <div class="info-row"><div class="irl">Registrado</div><div class="irv">${regAt}</div></div>
+    <div class="info-row full"><div class="irl">Device ID</div><div class="irv" style="font-family:monospace;font-size:12px">${escHtml(d.deviceId)}</div></div>
+    ${d.notes ? `<div class="info-row full"><div class="irl">Notas</div><div class="irv">${escHtml(d.notes)}</div></div>` : ''}
+  `;
+
+      // COMMANDS - Organizados por categorías
+      const isOnline = d.isOnline;
+      const isDO = true; // Asume Device Owner, ajusta si tienes flag específico
+
+      document.getElementById('cmd-grid').innerHTML = `
+  <!-- SEGURIDAD -->
+  <div class="cmd-category" style="grid-column:1/-1;margin-top:8px;margin-bottom:4px">
+    <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">🔒 Seguridad</span>
+  </div>
+  
+  <button class="cmd-btn" onclick="sendCmd('LOCK_DEVICE',1)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🔒</span>
+    <span class="cmd-label">Bloquear</span>
+    <span class="cmd-desc">Bloquea pantalla inmediatamente</span>
+  </button>
+  
+  <button class="cmd-btn ${d.cameraDisabled ? 'warn' : ''}" onclick="sendCmd('${d.cameraDisabled ? 'ENABLE' : 'DISABLE'}_CAMERA',3)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">${d.cameraDisabled ? '📷' : '🚫'}</span>
+    <span class="cmd-label">${d.cameraDisabled ? 'Habilitar cámara' : 'Bloquear cámara'}</span>
+    <span class="cmd-desc">${d.cameraDisabled ? 'Permite uso de cámara' : 'Deshabilita cámara sistema'}</span>
+  </button>
+  
+  <button class="cmd-btn danger" onclick="confirmWipe()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">💥</span>
+    <span class="cmd-label">Wipe Total</span>
+    <span class="cmd-desc">Borra todos los datos del dispositivo</span>
+  </button>
+
+  <!-- KIOSK / MODO USO -->
+  <div class="cmd-category" style="grid-column:1/-1;margin-top:12px;margin-bottom:4px">
+    <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">📺 Modo Kiosk</span>
+  </div>
+  
+  <button class="cmd-btn" onclick="sendCmd('${d.kioskModeEnabled ? 'DISABLE' : 'ENABLE'}_KIOSK_MODE',2)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">${d.kioskModeEnabled ? '🔓' : '📺'}</span>
+    <span class="cmd-label">${d.kioskModeEnabled ? 'Salir Kiosk' : 'Activar Kiosk'}</span>
+    <span class="cmd-desc">${d.kioskModeEnabled ? 'Modo normal' : 'App fija pantalla completa'}</span>
+  </button>
+
+  <!-- APLICACIONES -->
+  <div class="cmd-category" style="grid-column:1/-1;margin-top:12px;margin-bottom:4px">
+    <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">📱 Aplicaciones</span>
+  </div>
+  
+  <button class="cmd-btn" onclick="sendCmd('LIST_APPS',5)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">📋</span>
+    <span class="cmd-label">Listar Apps</span>
+    <span class="cmd-desc">Muestra apps instaladas</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="promptInstallApp()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">⬇️</span>
+    <span class="cmd-label">Instalar App</span>
+    <span class="cmd-desc">Instala APK desde URL</span>
+  </button>
+  
+  <button class="cmd-btn warn" onclick="promptUninstallApp()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🗑️</span>
+    <span class="cmd-label">Desinstalar App</span>
+    <span class="cmd-desc">Elimina app específica</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="promptClearAppData()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🧹</span>
+    <span class="cmd-label">Limpiar Datos</span>
+    <span class="cmd-desc">Limpia datos de app</span>
+  </button>
+
+  <!-- RED -->
+  <div class="cmd-category" style="grid-column:1/-1;margin-top:12px;margin-bottom:4px">
+    <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">🌐 Red y Conectividad</span>
+  </div>
+  
+  <button class="cmd-btn" onclick="sendCmd('ENABLE_WIFI',4)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">📶</span>
+    <span class="cmd-label">WiFi On</span>
+    <span class="cmd-desc">Activa WiFi</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="sendCmd('DISABLE_WIFI',4)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">📵</span>
+    <span class="cmd-label">WiFi Off</span>
+    <span class="cmd-desc">Desactiva WiFi</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="promptWifiConfig()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🔧</span>
+    <span class="cmd-label">Config WiFi</span>
+    <span class="cmd-desc">Configura red WiFi</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="sendCmd('ENABLE_BLUETOOTH',4)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🦷</span>
+    <span class="cmd-label">Bluetooth On</span>
+    <span class="cmd-desc">Activa Bluetooth</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="sendCmd('DISABLE_BLUETOOTH',4)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🔇</span>
+    <span class="cmd-label">Bluetooth Off</span>
+    <span class="cmd-desc">Desactiva Bluetooth</span>
+  </button>
+
+  <!-- SISTEMA -->
+  <div class="cmd-category" style="grid-column:1/-1;margin-top:12px;margin-bottom:4px">
+    <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">⚙️ Sistema</span>
+  </div>
+  
+  <button class="cmd-btn" onclick="sendCmd('GET_DEVICE_INFO',5)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">📊</span>
+    <span class="cmd-label">Info Dispositivo</span>
+    <span class="cmd-desc">Batería, storage, estado</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="sendCmd('GET_LOCATION',5)" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">📍</span>
+    <span class="cmd-label">Ubicación</span>
+    <span class="cmd-desc">Obtiene coordenadas GPS</span>
+  </button>
+  
+  <button class="cmd-btn warn" onclick="promptTimeout()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">⏱️</span>
+    <span class="cmd-label">Timeout Pantalla</span>
+    <span class="cmd-desc">Tiempo hasta bloqueo</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="promptVolume()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🔊</span>
+    <span class="cmd-label">Volumen</span>
+    <span class="cmd-desc">Ajusta volumen sistema</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="promptBrightness()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">💡</span>
+    <span class="cmd-label">Brillo</span>
+    <span class="cmd-desc">Ajusta brillo pantalla</span>
+  </button>
+  
+  <button class="cmd-btn" onclick="promptSendMessage()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">💬</span>
+    <span class="cmd-label">Enviar Mensaje</span>
+    <span class="cmd-desc">Muestra toast en dispositivo</span>
+  </button>
+  
+  <button class="cmd-btn danger" onclick="confirmReboot()" ${!isOnline ? 'disabled' : ''}>
+    <span class="cmd-icon">🔄</span>
+    <span class="cmd-label">Reiniciar</span>
+    <span class="cmd-desc">Reinicio remoto del equipo</span>
+  </button>
+`;
+
+      // Nota offline
+      if (!isOnline) {
+        const note = document.createElement('div');
+        note.style.cssText = 'text-align:center;padding:12px;font-size:12px;color:var(--muted);margin-top:10px;background:var(--bg);border-radius:6px';
+        note.textContent = '⚠ El dispositivo está offline. Los comandos se ejecutarán cuando vuelva a conectarse.';
+        document.getElementById('cmd-grid').after(note);
+      }
+    }
+
+    // ── SEND COMMAND ──────────────────────────────────────────────────────────────
+    async function sendCmd(cmdType, priority = 5, params = null) {
+      if (!currentDevice) return;
+      setSendingState(true, `Enviando ${cmdType}...`);
+      try {
+        const body = { deviceId: currentDevice.deviceId, commandType: cmdType, priority };
+        if (params) body.parameters = JSON.stringify(params);
+        const { ok, data } = await api('/api/admin/commands', 'POST', body);
+        if (ok && data.success) {
+          toast(`${cmdType} encolado — Id: ${data.data.commandId}`, 'success');
+          await loadHistory(currentDevice.deviceId);
+          await loadStats();
+        } else {
+          toast(data.error || 'Error enviando comando', 'error');
+        }
+      } catch (e) {
+        toast('Error: ' + e.message, 'error');
+      }
+      setSendingState(false);
+    }
+
+    function setSendingState(v, txt = '') {
+      document.getElementById('cmd-grid').style.opacity = v ? '0.4' : '1';
+      document.getElementById('cmd-grid').style.pointerEvents = v ? 'none' : '';
+      const el = document.getElementById('cmd-sending');
+      el.style.display = v ? 'flex' : 'none';
+      if (txt) document.getElementById('cmd-sending-text').textContent = txt;
+    }
+
+    function promptTimeout() {
+      const sec = prompt('Segundos hasta apagar pantalla (5-3600):', '60');
+      if (!sec) return;
+      const n = parseInt(sec);
+      if (isNaN(n) || n < 5 || n > 3600) { toast('Valor inválido. Ingresa entre 5 y 3600.', 'error'); return; }
+      sendCmd('SET_SCREEN_TIMEOUT', 5, { seconds: n });
+    }
+
+    function confirmReboot() {
+      showConfirm(
+        '¿Reiniciar el dispositivo?',
+        `El dispositivo "${currentDevice.deviceName || currentDevice.deviceId}" se reiniciará remotamente. El proceso tardará ~1 minuto.`,
+        () => sendCmd('REBOOT_DEVICE', 1, { confirm: true }),
+        false
+      );
+    }
+
+    // ── HISTORY ───────────────────────────────────────────────────────────────────
+    async function loadHistory(deviceId) {
+      try {
+        const { ok, data } = await api(`/api/admin/devices/${deviceId}/commands?page=1&pageSize=20`);
+        if (!ok || !data.success) { document.getElementById('history-list').innerHTML = '<div class="empty-state"><div class="ei">📋</div><p>Error cargando historial</p></div>'; return; }
+        const cmds = data.data.items || [];
+        if (cmds.length === 0) { document.getElementById('history-list').innerHTML = '<div class="empty-state"><div class="ei">📋</div><p>Sin comandos aún</p></div>'; return; }
+        document.getElementById('history-list').innerHTML = cmds.map(c => {
+          const ts = c.createdAt ? new Date(c.createdAt).toLocaleString('es-MX') : '—';
+          const execTs = c.executedAt ? ` → ${timeAgo(c.executedAt)}` : '';
+
+          // Reemplaza la parte de result en loadHistory con esto:
+          let result = '';
+          if (c.result) {
+            try {
+              const parsed = JSON.parse(c.result);
+              // Formateo especial para listado de apps
+              if (c.commandType === 'LIST_APPS' && Array.isArray(parsed.apps)) {
+                const appsList = parsed.apps.slice(0, 5).map(a => `${a.name || a.package}`).join(', ');
+                const more = parsed.apps.length > 5 ? ` y ${parsed.apps.length - 5} más...` : '';
+                result = `<div class="hist-result" style="color:var(--accent)">📱 ${appsList}${more}</div>`;
+              }
+              // Formateo para ubicación
+              else if (c.commandType === 'GET_LOCATION' && parsed.lat) {
+                result = `<div class="hist-result" style="color:var(--blue)">📍 ${parsed.lat}, ${parsed.lng} (±${parsed.accuracy}m)</div>`;
+              }
+              // Formato general
+              else {
+                result = `<div class="hist-result">${JSON.stringify(parsed, null, 2).substring(0, 300)}</div>`;
+              }
+            } catch (e) {
+              result = `<div class="hist-result">${escHtml(c.result.substring(0, 200))}</div>`;
+            }
+          }
+          if (c.errorMessage) result = `<div class="hist-result" style="color:var(--red)">⚠️ ${escHtml(c.errorMessage)}</div>`;
+          return `
+      <div class="hist-item ${c.status.toLowerCase()}">
+        <div class="hist-top">
+          <span class="hist-type">${c.commandType}</span>
+          <span class="hist-status ${c.status.toLowerCase()}">${c.status}</span>
+        </div>
+        <div class="hist-meta">${ts}${execTs} · Prioridad: ${c.priority}</div>
+        ${result}
+      </div>`;
+        }).join('');
+      } catch (e) {
+        document.getElementById('history-list').innerHTML = '<div class="empty-state"><p>Error de red</p></div>';
+      }
+    }
+
+    // ── TABS ───────────────────────────────────────────────────────────────────────
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-info').style.display = 'none';
+      document.getElementById('tab-commands').style.display = 'none';
+      document.getElementById('tab-history').style.display = 'none';
+      document.getElementById(`tab-${name}`).style.display = '';
+      document.querySelectorAll('.tab').forEach(t => { if (t.textContent.toLowerCase().includes(name === 'info' ? 'inform' : name === 'commands' ? 'coman' : 'histor')) t.classList.add('active'); });
+      if (name === 'history' && currentDevice) loadHistory(currentDevice.deviceId);
+    }
+
+    // ── MODAL HELPERS ──────────────────────────────────────────────────────────────
+    function closeModal(e) { if (e.target === document.getElementById('device-modal')) closeModalDirect(); }
+    function closeModalDirect() {
+      document.getElementById('device-modal').classList.remove('open');
+      currentDevice = null;
+    }
+
+    // WIPE DATA (Doble confirmación por seguridad)
+    function confirmWipe() {
+      showConfirm(
+        '⚠️ ¿BORRAR TODOS LOS DATOS?',
+        `Esto eliminará TODA la información del dispositivo "${currentDevice.deviceName || currentDevice.deviceId}" y lo restaurará a fábrica. Esta acción no se puede deshacer.`,
+        () => {
+          // Segunda confirmación
+          setTimeout(() => {
+            showConfirm(
+              'CONFIRMACIÓN FINAL',
+              'Escribe WIPE para confirmar la eliminación total de datos:',
+              () => {
+                const input = prompt('Escribe WIPE para confirmar:');
+                if (input === 'WIPE') {
+                  sendCmd('WIPE_DATA', 1, { confirm: true });
+                } else {
+                  toast('Cancelado - Debes escribir WIPE exactamente', 'error');
+                }
+              },
+              false
+            );
+          }, 300);
+        },
+        false
+      );
+    }
+
+    // INSTALAR APP
+    function promptInstallApp() {
+      const url = prompt('URL del APK a instalar:', 'https://ejemplo.com/app.apk');
+      if (!url) return;
+      if (!url.startsWith('http')) { toast('URL inválida. Debe empezar con http/https', 'error'); return; }
+      sendCmd('INSTALL_APP', 3, { apkUrl: url });
+    }
+
+    // DESINSTALAR APP
+    function promptUninstallApp() {
+      const pkg = prompt('Package Name de la app (ej: com.whatsapp):', '');
+      if (!pkg) return;
+      if (!pkg.includes('.')) { toast('Package name inválido. Formato: com.empresa.app', 'error'); return; }
+
+      showConfirm(
+        '¿Desinstalar aplicación?',
+        `Se eliminará la aplicación "${pkg}" del dispositivo.`,
+        () => sendCmd('UNINSTALL_APP', 2, { packageName: pkg }),
+        true
+      );
+    }
+
+    // LIMPIAR DATOS APP
+    function promptClearAppData() {
+      const pkg = prompt('Package Name de la app a limpiar:', '');
+      if (!pkg) return;
+      sendCmd('CLEAR_APP_DATA', 3, { packageName: pkg });
+    }
+
+    // CONFIGURAR WIFI
+    function promptWifiConfig() {
+      const ssid = prompt('Nombre de red (SSID):', '');
+      if (!ssid) return;
+      const password = prompt('Contraseña (dejar vacío si es abierta):', '');
+      const security = password ? 'WPA2' : 'OPEN';
+
+      sendCmd('SET_WIFI_CONFIG', 4, {
+        ssid: ssid,
+        password: password || '',
+        security: security
+      });
+    }
+
+    // VOLUMEN (0-100)
+    function promptVolume() {
+      const stream = prompt('Tipo: ring | music | alarm | notification', 'music');
+      if (!stream) return;
+      const vol = prompt('Nivel (0-100):', '50');
+      if (!vol) return;
+      const n = parseInt(vol);
+      if (isNaN(n) || n < 0 || n > 100) { toast('Valor debe ser entre 0 y 100', 'error'); return; }
+      sendCmd('SET_VOLUME', 5, { stream: stream, level: n });
+    }
+
+    // BRILLO (0-255)
+    function promptBrightness() {
+      const val = prompt('Nivel de brillo (0-255):', '128');
+      if (!val) return;
+      const n = parseInt(val);
+      if (isNaN(n) || n < 0 || n > 255) { toast('Valor debe ser entre 0 y 255', 'error'); return; }
+      sendCmd('SET_BRIGHTNESS', 5, { level: n });
+    }
+
+    // ENVIAR MENSAJE (Toast)
+    function promptSendMessage() {
+      const msg = prompt('Mensaje a mostrar en el dispositivo:', 'Mensaje desde MDM');
+      if (!msg) return;
+      sendCmd('SEND_MESSAGE', 5, { message: msg, duration: 'LONG' });
+    }
+
+    // ── CONFIRM ────────────────────────────────────────────────────────────────────
+    function showConfirm(title, text, cb, safe = true) {
+      confirmCallback = cb;
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      const btn = document.getElementById('confirm-ok');
+      btn.className = 'btn-confirm' + (safe ? ' safe' : '');
+      btn.textContent = safe ? 'Confirmar' : 'Sí, reiniciar';
+      document.getElementById('confirm-overlay').classList.add('open');
+    }
+    function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); confirmCallback = null; }
+    function executeConfirm() { closeConfirm(); if (confirmCallback) confirmCallback(); }
+
+    // ── LOADING ────────────────────────────────────────────────────────────────────
+    function showLoading(txt = 'Cargando...') {
+      document.getElementById('loading-text').textContent = txt;
+      document.getElementById('loading-overlay').classList.add('open');
+    }
+    function hideLoading() { document.getElementById('loading-overlay').classList.remove('open'); }
+
+    // ── TOAST ──────────────────────────────────────────────────────────────────────
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      const icons = { success: '✓', error: '✗', info: '·' };
+      el.innerHTML = `<span style="font-weight:600;color:${type === 'success' ? 'var(--accent)' : type === 'error' ? 'var(--red)' : 'var(--blue)'}">${icons[type] || '·'}</span><span>${escHtml(msg)}</span>`;
+      const container = document.getElementById('toast-container');
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.animation = 'slideOut .25s ease forwards';
+        setTimeout(() => el.remove(), 250);
+      }, 3500);
+    }
+
+    // ── UTILS ──────────────────────────────────────────────────────────────────────
+    function escHtml(s) {
+      if (!s) return '';
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function timeAgo(iso) {
+      const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
+      if (diff < 60) return `hace ${diff}s`;
+      if (diff < 3600) return `hace ${Math.floor(diff / 60)}min`;
+      if (diff < 86400) return `hace ${Math.floor(diff / 3600)}h`;
+      return `hace ${Math.floor(diff / 86400)}d`;
+    }
+
+    function getBatColor(b) {
+      if (!b || b < 0) return 'var(--muted)';
+      if (b > 50) return 'var(--accent)';
+      if (b > 20) return 'var(--yellow)';
+      return 'var(--red)';
+    }
+
+    // ── KEYBOARD ───────────────────────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModalDirect();
+        closeConfirm();
+      }
+      if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') {
+        doLogin();
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+[submodule "MDMServer"]
+	path = MDMServer
+	url = https://github.com/JGalvanMR/MDMServer.git
+[submodule "mdm-client"]
+	path = mdm-client
+	url = https://github.com/JGalvanMR/mdm-client.git
+[submodule "mdm-admin-panel"]
+	path = mdm-admin-panel
+	url = https://github.com/JGalvanMR/mdm-admin-panel.git
