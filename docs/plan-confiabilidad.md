@@ -76,7 +76,7 @@ No hay versión de protocolo en el registro, el poll, los mensajes WebSocket ni 
 - Agregar un comando o un parámetro opcional no cambia `protocolVersion`; el comando nuevo lleva `since` igual a la versión vigente al publicarlo.
 - Cambiar o quitar un comando o parámetro existente, o volver obligatorio uno opcional, es breaking: sube `protocolVersion` y el servidor sigue aceptando N−1.
 - El panel no decide compatibilidad: usa el catálogo y las respuestas del servidor.
-- Paso de esquemas a rechazo: poner `CommandSchema:Mode = Enforce` solo tras una semana de logs sin la advertencia "fuera de esquema (modo Warn)".
+- Paso de esquemas a rechazo: poner `Mdm:CommandSchema:Mode = Enforce` (variable de entorno `Mdm__CommandSchema__Mode`) solo tras una semana de logs sin la advertencia "fuera de esquema (modo Warn)".
 
 ### Pruebas
 - Pruebas de contrato en el servidor: cada esquema valida ejemplos correctos e incorrectos.
